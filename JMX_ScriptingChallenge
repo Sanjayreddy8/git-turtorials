@@ -1,0 +1,41 @@
+"You have a JSON response where the element’s position keeps changing. How will you capture it and pass it to the next request?"
+
+Answer (structured):
+👉 “I’ll use JSON Extractor in JMeter. Instead of relying on array index like $.data.users[0].id, I’ll write a JSONPath with a condition so it picks the value based on the key, not the position. That way, even if the element shifts in the array, I still get the correct value.”
+
+📝 Example JSON Response
+{
+  "status": "success",
+  "data": {
+    "users": [
+      { "id": 101, "role": "admin" },
+      { "id": 202, "role": "customer" },
+      { "id": 303, "role": "guest" }
+    ]
+  }
+}
+
+🛠 JSON Extractor Configuration (Interview-Ready)
+
+Name: Extract Customer ID
+
+Variable Name: customerId
+
+JSON Path Expression:
+
+$.data.users[?(@.role=='customer')].id
+
+
+Match No.: 0 (first match)
+
+Default Value: NOT_FOUND
+
+📌 Explanation to give Interviewer
+
+"$.data.users" → navigates to users array
+
+[?(@.role=='customer')] → condition: pick the object where role = customer
+
+.id → extract only the ID from that object
+
+The extracted value will be stored in ${customerId}
