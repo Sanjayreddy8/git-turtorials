@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.5">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Test Plan" enabled="true">
+      <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+      <stringProp name="TestPlan.comments"></stringProp>
+      <stringProp name="TestPlan.user_define_classpath"></stringProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="TAG_UPLOAD" enabled="false">
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TAG_UPLOAD" enabled="true">
+          <stringProp name="cacheKey">false</stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="script">import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.header.Header;
+import org.apache.kafka.common.header.internals.RecordHeader;
+import org.apache.kafka.common.header.Headers;
+import org.apache.kafka.common.header.internals.RecordHeaders;
+
+Properties props = new Properties();
+props.put(&quot;zookeeper.connect&quot;, &quot;10.145.94.209:9093&quot;);
+props.put(&quot;bootstrap.servers&quot;, &quot;10.145.94.209:9093&quot;);
+props.put(&quot;key.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
+props.put(&quot;value.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
+props.put(&quot;compression.type&quot;, &quot;none&quot;);
+props.put(&quot;batch.size&quot;, &quot;16384&quot;);
+props.put(&quot;linger.ms&quot;, &quot;0&quot;);
+props.put(&quot;buffer.memory&quot;, &quot;33554432&quot;);
+props.put(&quot;acks&quot;, &quot;1&quot;);
+props.put(&quot;send.buffer.bytes&quot;, &quot;131072&quot;);
+props.put(&quot;receive.buffer.bytes&quot;, &quot;32768&quot;);
+props.put(&quot;security.protocol&quot;, &quot;SSL&quot;);
+//props.put(&quot;sasl.kerberos.service.name&quot;, &quot;kafka&quot;);
+//props.put(&quot;sasl.mechanism&quot;, &quot;GSSAPI&quot;);
+props.put(&quot;ssl.key.password&quot;, &quot;HadooP@2024&quot;);
+props.put(&quot;ssl.keystore.location&quot;, &quot;/Users/priyanka.permude/Documents/ReplicaKey/10.145.94.84_server-keystore.jks&quot;);
+props.put(&quot;ssl.keystore.password&quot;, &quot;HadooP@2024&quot;);
+props.put(&quot;ssl.keystore.type&quot;, &quot;JKS&quot;);
+props.put(&quot;ssl.truststore.location&quot;, &quot;/Users/priyanka.permude/Documents/ReplicaKey/truststore.jks&quot;);
+props.put(&quot;ssl.truststore.password&quot;, &quot;HadooP@2024&quot;);
+props.put(&quot;ssl.truststore.type&quot;, &quot;JKS&quot;);
+
+
+KafkaProducer&lt;String, String&gt; producer = new KafkaProducer&lt;String, String&gt;(props);
+//log.info(&quot;all values--&quot;+text1);
+String fileName = &quot;/Users/priyanka.permude/Documents/JMETER_SCRIPTS/TagUpload/tag.json&quot;; // Replace &quot;example.txt&quot; with your file name
+
+try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+	String line;
+	while ((line = br.readLine()) != null) {
+		log.info(&quot;Each line:--- &quot;+line);
+		try{
+			ProducerRecord&lt;String, String&gt; producerRecord = new ProducerRecord&lt;String, String&gt;(&quot;RRA_PRODUCT_TAGS&quot;,line);
+			//producer.send(producerRecord);
+			log.info(&quot;----------------&quot; + producer.send(producerRecord));
+			producerRecord=null;
+		} catch (Exception e) {
+			log.error(&quot;&quot; + e.getMessage());
+			//fail=fail+1;
+		}
+	}
+} catch (IOException e) {
+	System.err.println(&quot;Error reading the file: &quot; + e.getMessage());
+}
+
+try{
+	producer.close();
+	//p.close();
+	//f.close();
+	producer=null;
+	props=null;
+} catch (Exception e) {
+	log.error(&quot;&quot; + e);
+}</stringProp>
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="TestPlan.comments">Upload the RRA data to RRA_AUTOSUGGESTION for Release 411690</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set Config" enabled="false">
+          <stringProp name="delimiter">,</stringProp>
+          <stringProp name="fileEncoding"></stringProp>
+          <stringProp name="filename">/Users/priyanka.permude/Documents/JMETER_SCRIPTS/TagUpload/tag.json</stringProp>
+          <boolProp name="ignoreFirstLine">false</boolProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+          <boolProp name="stopThread">true</boolProp>
+          <stringProp name="variableNames">tag</stringProp>
+        </CSVDataSet>
+        <hashTree/>
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="TAG_UPLOAD" enabled="true">
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TAG_UPLOAD" enabled="true">
+          <stringProp name="cacheKey">false</stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="script">import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.header.Header;
+import org.apache.kafka.common.header.internals.RecordHeader;
+import org.apache.kafka.common.header.Headers;
+import org.apache.kafka.common.header.internals.RecordHeaders;
+ 
+ 
+Properties props = new Properties();
+props.put(&quot;zookeeper.connect&quot;, &quot;j6crelacshapp01.jio.com:9093&quot;);
+props.put(&quot;bootstrap.servers&quot;, &quot;j6crelacshapp01.jio.com:9093&quot;);
+props.put(&quot;key.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
+props.put(&quot;value.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
+props.put(&quot;compression.type&quot;, &quot;none&quot;);
+props.put(&quot;batch.size&quot;, &quot;16384&quot;);
+props.put(&quot;linger.ms&quot;, &quot;0&quot;);
+props.put(&quot;buffer.memory&quot;, &quot;33554432&quot;);
+props.put(&quot;acks&quot;, &quot;1&quot;);
+props.put(&quot;send.buffer.bytes&quot;, &quot;131072&quot;);
+props.put(&quot;receive.buffer.bytes&quot;, &quot;32768&quot;);
+props.put(&quot;security.protocol&quot;, &quot;SSL&quot;);
+props.put(&quot;sasl.kerberos.service.name&quot;, &quot;kafka&quot;);
+props.put(&quot;ssl.key.password&quot;, &quot;HadooP@2024&quot;);
+props.put(&quot;ssl.key.password&quot;, &quot;HadooP@2024&quot;);
+props.put(&quot;ssl.keystore.location&quot;, &quot;C:/JMeterProjects/tagEnginejks/10.145.94.84_server-keystore.jks&quot;);
+props.put(&quot;ssl.keystore.password&quot;, &quot;HadooP@2024&quot;);
+props.put(&quot;ssl.keystore.type&quot;, &quot;JKS&quot;);
+props.put(&quot;ssl.truststore.location&quot;, &quot;C:/JMeterProjects/tagEnginejks/truststore.jks&quot;);
+props.put(&quot;ssl.truststore.password&quot;, &quot;HadooP@2024&quot;);
+props.put(&quot;ssl.truststore.type&quot;, &quot;JKS&quot;);
+ 
+ 
+KafkaProducer&lt;String, String&gt; producer = new KafkaProducer&lt;String, String&gt;(props);
+//log.info(&quot;all values--&quot;+text1);
+String fileName = &quot;C:/JMeterProjects/sfb2ctagEngine/data/tag.json&quot;; // Replace &quot;example.txt&quot; with your file name
+ 
+try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+	String line;
+	while ((line = br.readLine()) != null) {
+		log.info(&quot;Each line:--- &quot;+line);
+		try{
+			ProducerRecord&lt;String, String&gt; producerRecord = new ProducerRecord&lt;String, String&gt;(&quot;RRA_PRODUCT_TAGS&quot;,line);
+			//producer.send(producerRecord);
+			log.info(&quot;Sending data: &quot;+line);
+            log.info(&quot;-&quot; + producer.send(producerRecord));
+            log.info(&quot;Sent data: &quot;+line);
+            producerRecord=null;
+            sleep 10;
+		} catch (Exception e) {
+			log.error(&quot;&quot; + e.getMessage());
+			//fail=fail+1;
+		}
+	}
+} catch (IOException e) {
+	System.err.println(&quot;Error reading the file: &quot; + e.getMessage());
+}
+ 
+try{
+	producer.close();
+	//p.close();
+	//f.close();
+	producer=null;
+	props=null;
+} catch (Exception e) {
+	log.error(&quot;&quot; + e);
+}</stringProp>
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="TestPlan.comments">Upload the RRA data to RRA_AUTOSUGGESTION for Release 411690</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set Config" enabled="false">
+          <stringProp name="delimiter">,</stringProp>
+          <stringProp name="fileEncoding"></stringProp>
+          <stringProp name="filename">/Users/priyanka.permude/Documents/JMETER_SCRIPTS/TagUpload/tag.json</stringProp>
+          <boolProp name="ignoreFirstLine">false</boolProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+          <boolProp name="stopThread">true</boolProp>
+          <stringProp name="variableNames">tag</stringProp>
+        </CSVDataSet>
+        <hashTree/>
+      </hashTree>
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+      <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+      <BackendListener guiclass="BackendListenerGui" testclass="BackendListener" testname="Backend Listener" enabled="true">
+        <elementProp name="arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" enabled="true">
+          <collectionProp name="Arguments.arguments">
+            <elementProp name="influxdbMetricsSender" elementType="Argument">
+              <stringProp name="Argument.name">influxdbMetricsSender</stringProp>
+              <stringProp name="Argument.value">org.apache.jmeter.visualizers.backend.influxdb.HttpMetricsSender</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="influxdbUrl" elementType="Argument">
+              <stringProp name="Argument.name">influxdbUrl</stringProp>
+              <stringProp name="Argument.value">http://10.167.240.116:8086/write?db=jmeterDB</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="application" elementType="Argument">
+              <stringProp name="Argument.name">application</stringProp>
+              <stringProp name="Argument.value">SaaSIndexer${testTitle}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="measurement" elementType="Argument">
+              <stringProp name="Argument.name">measurement</stringProp>
+              <stringProp name="Argument.value">jmeter</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="summaryOnly" elementType="Argument">
+              <stringProp name="Argument.name">summaryOnly</stringProp>
+              <stringProp name="Argument.value">false</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="samplersRegex" elementType="Argument">
+              <stringProp name="Argument.name">samplersRegex</stringProp>
+              <stringProp name="Argument.value">.*</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="percentiles" elementType="Argument">
+              <stringProp name="Argument.name">percentiles</stringProp>
+              <stringProp name="Argument.value">99;95;90</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="testTitle" elementType="Argument">
+              <stringProp name="Argument.name">testTitle</stringProp>
+              <stringProp name="Argument.value">${testTitle}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="eventTags" elementType="Argument">
+              <stringProp name="Argument.name">eventTags</stringProp>
+              <stringProp name="Argument.value">${eventTags}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+            <elementProp name="influxdbToken" elementType="Argument">
+              <stringProp name="Argument.name">influxdbToken</stringProp>
+              <stringProp name="Argument.value">NHfCe7Ywqxk9jPNy9LWwrgABYiwTJgYxWbD-k9unZgHWPp4mCi0H6Ym06bMdrwqG-BV0uCW4ZgD5nd2merBKfw==</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+          </collectionProp>
+        </elementProp>
+        <stringProp name="classname">org.apache.jmeter.visualizers.backend.influxdb.InfluxdbBackendListenerClient</stringProp>
+      </BackendListener>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
